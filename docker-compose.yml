@@ -1,0 +1,31 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - accesspath_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  database:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: accesspath
+      POSTGRES_USER: accesspath
+      POSTGRES_PASSWORD: accesspath
+    ports:
+      - "5432:5432"
+    volumes:
+      - accesspath_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U accesspath -d accesspath"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  accesspath_postgres:
+  accesspath_redis:
